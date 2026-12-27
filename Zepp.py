@@ -1,3 +1,4 @@
+from viewer import Viewer
 from archive import *
 import os,sys,threading,queue,webbrowser,win32crypt,tempfile
 import tkinter as tk
@@ -19,7 +20,7 @@ class App:
         self.q=queue.Queue()
         self.stop=threading.Event()
         self.timer=None
-        r.title('Zepp  |  All-in-One Downloader 1.3')
+        r.title('Zepp  |  All-in-One Downloader 1.4')
         r.geometry('900x690')
         r.minsize(790,630)
         bg='#edf3f4'
@@ -107,14 +108,27 @@ class App:
         ttk.Separator(l).pack(fill='x',pady=10)
         label(l,'Offizielles Zepp-Archiv ergänzen',True)
         btn(line(l),'ZIP oder CSV importieren',self.choose)
-        label(h,'02   Lokales Archiv',True)
-        self.summary=tk.Listbox(h,bg='#f2f7f7',fg=ink,relief='flat',height=8,highlightthickness=0,font=('Segoe UI',10))
-        self.summary.pack(fill='both',expand=True,pady=6)
+        self.viewer=None
+        self.categories=[]
+        a=line(h)
+        btn(a,'Alle',lambda:self.select_all(True))
+        btn(a,'Keine',lambda:self.select_all(False))
+        self.count=tk.Label(a,bg='white',fg=ink,font=('Segoe UI',10,'bold'))
+        self.count.pack(side='right')
+        box=line(h)
+        box.pack_configure(fill='both',expand=True)
+        self.summary=tk.Listbox(box,bg='#f2f7f7',fg=ink,relief='flat',height=7,highlightthickness=0,font=('Segoe UI',10),selectmode='multiple',exportselection=False,selectbackground=teal,selectforeground='white')
+        scroll=ttk.Scrollbar(box,command=self.summary.yview)
+        scroll.pack(side='right',fill='y')
+        self.summary.configure(yscrollcommand=scroll.set)
+        self.summary.pack(side='left',fill='both',expand=True)
+        self.summary.bind('<<ListboxSelect>>',lambda _:self.selection_count())
         a=line(h)
         self.formats={f:tk.BooleanVar(value=True) for f in ('Excel','CSV','JSON')}
         for f,v in self.formats.items():ttk.Checkbutton(a,text=f,variable=v).pack(side='left',padx=4)
         a=line(h)
         btn(a,'Exportieren',lambda:self.run('export'),True)
+        btn(a,'Meine Exporte',self.exports)
         btn(a,'Ordner öffnen',lambda:os.startfile(self.base))
         label(h,'Verlauf',True)
         self.log=tk.Text(h,height=7,wrap='word',relief='flat',bg='#f2f7f7',fg=ink,padx=8,pady=6,state='disabled')
@@ -164,20 +178,44 @@ class App:
         if int(self.log.index('end').split('.')[0])>500:self.log.delete('1.0','50.0')
         self.log.see('end')
         self.log.configure(state='disabled')
+    def exports(self,new=False):
+        if self.viewer is None or not self.viewer.win.winfo_exists():
+            self.viewer=Viewer(self.r,self.base)
+        else:
+            if new:self.viewer.term.set('')
+            self.viewer.reload()
+            self.viewer.win.deiconify()
+            self.viewer.win.lift()
+    def selected_categories(self):
+        return [self.categories[i] for i in self.summary.curselection() if i<len(self.categories)]
+    def selection_count(self):
+        self.count.configure(text=f'{len(self.selected_categories())} von {len(self.categories)} Kategorien')
+    def select_all(self,enabled):
+        if enabled and self.categories:self.summary.selection_set(0,'end')
+        else:self.summary.selection_clear(0,'end')
+        self.selection_count()
     def refresh(self):
+        selected=set(self.selected_categories())
+        all_selected=len(selected)==len(self.categories)
         self.summary.delete(0,'end')
+        self.categories=[]
         if (self.folder/'Archiv.sqlite').exists():
             try:
                 with closing(connect(self.folder)) as db:
-                    for k,n in db.execute('SELECT kind,count(*) FROM records GROUP BY kind'):
+                    for k,n in db.execute('SELECT kind,count(*) FROM records GROUP BY kind ORDER BY kind'):
+                        self.categories.append(k)
                         self.summary.insert('end',f'  {k}     {n:,}'.replace(',','.')+(' Tage' if k=='Herzfrequenz' else ''))
+                        if all_selected or k in selected:self.summary.selection_set('end')
             except Exception:self.note('Archiv nicht lesbar.')
-        if not self.summary.size():self.summary.insert('end','  Noch keine Daten')
+        if not self.categories:self.summary.insert('end','  Noch keine Daten')
+        self.selection_count()
     def poll(self):
         for i in range(100):
             try:t=self.q.get_nowait()
             except queue.Empty:break
-            if isinstance(t,tuple):
+            if isinstance(t,Path):
+                self.exports(new=True)
+            elif isinstance(t,tuple):
                 if self.token.get().strip()==t[0]:
                     self.uid.delete(0,'end')
                     self.uid.insert(0,t[1])
@@ -202,6 +240,8 @@ class App:
         uid=self.uid.get().strip()
         details=self.details.get()
         formats=[f for f,v in self.formats.items() if v.get()]
+        categories=self.selected_categories()
+        if mode=='export' and not categories:return self.note('Bitte mindestens eine Kategorie auswählen.')
         if mode=='export' and not formats:return self.note('Bitte ein Format wählen.')
         if mode in ('sync','weight'):
             if not token or not token.isascii() or not token.isprintable():return self.note('Gültigen App-Token eingeben.')
@@ -233,8 +273,9 @@ class App:
                     elif mode=='export':
                         dest=self.base/'Exporte'/datetime.now().strftime('%Y-%m-%d_%H-%M-%S-%f')
                         partial=dest.with_name(dest.name+'.unvollständig')
-                        export(db,partial,formats,log,check)
+                        export(db,partial,formats,log,check,categories)
                         partial.rename(dest)
+                        self.q.put(dest)
                         log('Exporte / '+dest.name)
                     else:sync(db,client(token),start,uid,log,check,details,lambda u:self.q.put((token,u)),only_weight=mode=='weight')
                 log('Mit Warnungen beendet. Verlauf prüfen.' if warnings else 'Vorgang beendet.')

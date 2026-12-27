@@ -283,8 +283,9 @@ def safe(x):
     if isinstance(x,str) and x.lstrip().startswith(('=','+','-','@')):return "'"+x
     return x
 
-def export(db,dest,formats,log,check):
+def export(db,dest,formats,log,check,categories=None):
     kinds=[k for k, in db.execute('SELECT DISTINCT kind FROM records')]
+    if categories is not None:kinds=[k for k in kinds if k in categories]
     if not kinds:raise Issue('Archiv ist leer')
     dest.mkdir(parents=True)
     book=xlsxwriter.Workbook(str(dest/'Zepp.xlsx'),dict(constant_memory=True,strings_to_formulas=False,strings_to_urls=False,tmpdir=str(dest))) if 'Excel' in formats else None

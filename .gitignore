@@ -6,10 +6,12 @@
 !/Zepp.py
 !/archive.py
 !/checks.py
-!/ZeppPortable_1_3.spec
+!/ZeppPortable_1_4.spec
 !/requirements.txt
 !/README.md
 !/Anleitung.txt
 !/LICENSE-life.txt
 !/LICENSE-sport.txt
 !/LICENSE-food.txt
+
+!/viewer.py

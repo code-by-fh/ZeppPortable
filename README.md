@@ -32,13 +32,26 @@ Eine separate App-ID brauchst du nicht.
 
 Archiv und Exporte liegen lokal im Klartext. Das optionale Sitzungstoken wird per Windows-DPAPI geschützt. Pro Konto einen separaten Ordner außerhalb des Git-Verzeichnisses verwenden. Keine Gesundheitsdaten, Sitzungen oder Diagnosedumps hochladen.
 
+## Kategorien und Dateien auswählen
+
+Markierte Kategorien werden exportiert. Ein Klick schaltet jede Kategorie
+einzeln ein oder aus. Für eine einzelne Kategorie zuerst „Keine“ wählen.
+„Alle“ markiert das gesamte Archiv. Die Auswahl gilt für alle gewählten
+Formate und ändert die Synchronisierung nicht.
+
+Nach dem Export öffnet sich „Meine Exporte“. Dort kannst du auch ältere
+Dateien nach Datum, Name oder Format suchen. Ein Klick zeigt eine Vorschau
+mit bis zu 50 Zeilen, 80 Spalten und gekürzten Zellinhalten. Bei Excel
+kannst du das Blatt wechseln. Ein Doppelklick oder „Datei öffnen“ startet
+das Windows-Standardprogramm. „Exportordner“ zeigt den jeweiligen Ordner.
+
 ## Lokaler Build unter Windows x64
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe Zepp.py --selftest
-.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_3.spec
+.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_4.spec
 ```
 
 Der Workflow läuft bei Push auf main, bei Versions-Tags und manuell. Er prüft Quellcode und EXE mit synthetischen Daten ohne Zepp-Anmeldung. Zum Hinzufügen neuer Projektdateien die Positivliste in .gitignore erweitern.

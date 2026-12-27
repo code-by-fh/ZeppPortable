@@ -2,7 +2,7 @@ ZEPP ALL-IN-ONE DOWNLOADER   |   Windows 11 · Portable
 Inoffizielles Werkzeug für ein eigenes Zepp-Konto
 
 ERSTER START
-ZeppPortable_1_3.exe in einen eigenen, beschreibbaren Ordner außerhalb von
+ZeppPortable_1_4.exe in einen eigenen, beschreibbaren Ordner außerhalb von
 Cloud-Synchronisationen kopieren und starten. Nur die EXE ist erforderlich.
 Für jedes Konto einen separaten Ordner verwenden. Bei einem Update nur
 die EXE ersetzen. Daten und Exporte vorher sichern.
@@ -30,6 +30,19 @@ Tagen werden dabei nicht automatisch erkannt.
    Abschnitte im Archiv. Ein erneuter Abruf aktualisiert vorhandene IDs.
 5. Mit „Exportieren“ die gewählten Formate im Ordner Exporte erzeugen.
    „Ordner öffnen“ zeigt das Verzeichnis der App.
+
+Kategorien und Dateien auswählen
+
+Markierte Kategorien werden exportiert. Ein Klick schaltet jede Kategorie
+einzeln ein oder aus. Für eine einzelne Kategorie zuerst „Keine“ wählen.
+„Alle“ markiert das gesamte Archiv. Die Auswahl gilt für alle gewählten
+Formate und ändert die Synchronisierung nicht.
+
+Nach dem Export öffnet sich „Meine Exporte“. Dort kannst du auch ältere
+Dateien nach Datum, Name oder Format suchen. Ein Klick zeigt eine Vorschau
+mit bis zu 50 Zeilen, 80 Spalten und gekürzten Zellinhalten. Bei Excel
+kannst du das Blatt wechseln. Ein Doppelklick oder „Datei öffnen“ startet
+das Windows-Standardprogramm. „Exportordner“ zeigt den jeweiligen Ordner.
 
 OHNE APP-TOKEN
 Den offiziellen Datenexport bei Zepp anfordern. Die erhaltene ZIP direkt
@@ -76,7 +89,7 @@ UTF-8 und Semikolon. Formelähnliche Textwerte erhalten ein Hochkomma.
 Unvollständige Exportordner tragen die Endung .unvollständig.
 
 TEST
-Selbsttest mit synthetischen Daten über ZeppPortable_1_3.exe --selftest.
+Selbsttest mit synthetischen Daten über ZeppPortable_1_4.exe --selftest.
 Bei Erfolg entsteht Selbsttest.txt.
 
 TECHNISCHE REFERENZEN

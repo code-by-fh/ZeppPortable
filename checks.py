@@ -99,3 +99,33 @@ def run_tests(app):
     assert intervals('summary',today+timedelta(days=12))==[(today+timedelta(days=1),today+timedelta(days=12))]
     assert list(pending(history,'summary',first-timedelta(days=1),today))[-1]==(first-timedelta(days=1),first-timedelta(days=1))
     history.close()
+
+    from contextlib import closing
+    from viewer import preview
+    from unittest.mock import patch
+    app.select_all(False)
+    app.run('export')
+    assert not app.busy
+    names=['Körper','Schlaf']
+    for k in names:app.summary.selection_set(app.categories.index(k))
+    app.refresh()
+    assert app.selected_categories()==names
+    dest=app.base/'Exporte'/'2025-01-02_12-00-00-000001'
+    with closing(connect(app.folder)) as db:
+        export(db,dest,['Excel','CSV','JSON'],log.append,check,names)
+    assert sorted(p.name for p in dest.iterdir())==['Körper.csv','Körper.json','Schlaf.csv','Schlaf.json','Zepp.xlsx']
+    assert preview(dest/'Zepp.xlsx',1)[0]==names
+    for p in dest.iterdir():assert len(preview(p)[1])==2
+    (dest/'ignore.exe').touch()
+    dest.with_name(dest.name+'.unvollständig').mkdir()
+    app.exports()
+    app.r.update()
+    view=app.viewer
+    assert len(view.entries)==5 and len(view.table.get_children())==1
+    view.term.set('Körper.csv')
+    app.r.update()
+    assert len(view.files.get_children())==1
+    with patch('viewer.os.startfile') as launch:
+        view.open()
+        launch.assert_called_once_with(str(dest/'Körper.csv'),'open')
+    view.win.destroy()
