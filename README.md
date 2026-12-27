@@ -2,9 +2,11 @@
 
 Deutschsprachiger Windows-Downloader für persönliche Zepp-Daten. Python und Tkinter werden in einer portablen EXE gebündelt. Die App verwendet inoffizielle Schnittstellen.
 
-## Start
+## Download für Windows x64
 
-Unter **Actions → Windows portable** einen erfolgreichen Lauf öffnen, das Artefakt **ZeppPortable-Windows-x64** herunterladen und entpacken. Die EXE aus einem eigenen beschreibbaren Ordner starten. Weitere Hinweise stehen in [Anleitung.txt](Anleitung.txt).
+**[Zepp Portable 1.5 herunterladen (EXE)](https://github.com/code-by-fh/ZeppPortable/releases/download/v1.5/ZeppPortable_1_5.exe)** · [SHA-256-Prüfsumme](https://github.com/code-by-fh/ZeppPortable/releases/download/v1.5/SHA256.txt) · [Release-Hinweise](https://github.com/code-by-fh/ZeppPortable/releases/tag/v1.5)
+
+Die EXE in einem eigenen beschreibbaren Ordner speichern und direkt starten. Eine Installation ist nicht erforderlich. Weitere Hinweise stehen in der [Anleitung](Anleitung.txt).
 
 ## App-Token und Zepp-ID
 
