@@ -77,3 +77,25 @@ def run_tests(app):
     except Issue:pass
     else:raise AssertionError()
     testdb.close()
+
+    history=connect(app.base/'history')
+    today=date.today()
+    first=today-timedelta(days=64)
+    def intervals(stream,day=today):
+        return list(pending(history,stream,first,day))
+    assert len(intervals('summary'))==3 and len(intervals('detail'))==10
+    def interrupted(path,p,*args):
+        if p.get('query_type')=='detail' and p['to_date']==str(today-timedelta(days=14)):
+            raise Issue('test')
+        return fake(path,p,*args)
+    sync(history,interrupted,first,'123',log.append,check)
+    history.close()
+    history=connect(app.base/'history')
+    recent=(today-timedelta(days=6),today)
+    assert intervals('summary')==[recent]
+    assert intervals('detail')[1][1]==today-timedelta(days=14)
+    sync(history,fake,first,'123',log.append,check)
+    assert intervals('detail')==[recent]
+    assert intervals('summary',today+timedelta(days=12))==[(today+timedelta(days=1),today+timedelta(days=12))]
+    assert list(pending(history,'summary',first-timedelta(days=1),today))[-1]==(first-timedelta(days=1),first-timedelta(days=1))
+    history.close()

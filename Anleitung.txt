@@ -2,22 +2,29 @@ ZEPP ALL-IN-ONE DOWNLOADER   |   Windows 11 · Portable
 Inoffizielles Werkzeug für ein eigenes Zepp-Konto
 
 ERSTER START
-ZeppPortable_1_2.exe in einen eigenen, beschreibbaren Ordner außerhalb von
+ZeppPortable_1_3.exe in einen eigenen, beschreibbaren Ordner außerhalb von
 Cloud-Synchronisationen kopieren und starten. Nur die EXE ist erforderlich.
 Für jedes Konto einen separaten Ordner verwenden. Bei einem Update nur
 die EXE ersetzen. Daten und Exporte vorher sichern.
 
 MIT DEM ZEPP-KONTO VERBINDEN
-1. „Zepp-Portal öffnen“ wählen. Im Browser „Daten exportieren“ anklicken
-   und bei Zepp anmelden.
-2. F12 drücken, „Netzwerk“ öffnen und „Daten exportieren“ erneut anklicken.
-   Eine Zepp-Anfrage auswählen. Unter Anfrageheader oder Cookies nach
-   apptoken suchen. Nur den Wert lokal in das App-Token-Feld kopieren.
-   Zwischenablage einschließlich Verlauf anschließend leeren.
-   Keine Screenshots, Tokens oder Netzwerkprotokolle weitergeben.
-3. Zepp-ID leer lassen. Beim Abruf erkennt die App sie automatisch. Falls Körperwerte fehlen, die numerische
-   Benutzer-ID aus dem Zepp-Profil ergänzen. Startdatum nach Bedarf anpassen.
-4. „Historie laden“ wählen. Bei langer Historie kann das einige Zeit dauern.
+App-Token (apptoken)
+1. „Zepp-Portal öffnen“ anklicken. Im Browser „Daten exportieren“ wählen und bei Zepp anmelden.
+2. F12 drücken und „Netzwerk“ öffnen. Erneut „Daten exportieren“ wählen. Eine Zepp-Anfrage anklicken und unter „Anfrageheader“ oder „Cookies“ nach apptoken suchen.
+3. Nur den Wert ins Feld „App-Token“ kopieren. Zwischenablage und Verlauf leeren. Den Token wie ein Passwort schützen.
+
+Zepp-ID (Benutzer-ID)
+Das Feld zunächst leer lassen und „Synchronisieren“ wählen. Die App erkennt die ID beim Abruf. Falls sie fehlt, in der Zepp-App auf der Startseite oben rechts das Profil öffnen. Die Zahl unter dem Profilbild eintragen und erneut synchronisieren.
+
+Eine separate App-ID brauchst du nicht.
+
+SYNCHRONISIEREN
+„Historie ab“ legt das Startdatum für Schlaf, Schritte und Puls fest.
+Die App merkt es sich beim Synchronisieren. Beim ersten Lauf mit Version
+1.3 prüft sie auch bestehende Archive einmal ab diesem Datum. Danach
+lädt sie nur noch offene Zeiträume und die letzten sieben Tage innerhalb
+des gewählten Zeitraums. Änderungen an älteren, bereits abgefragten
+Tagen werden dabei nicht automatisch erkannt.
    Im Verlauf auf Warnungen achten. Bei 401/403 die Sitzung erneuern.
    Bei 429 später erneut versuchen. Bei Abbruch bleiben abgeschlossene
    Abschnitte im Archiv. Ein erneuter Abruf aktualisiert vorhandene IDs.
@@ -44,16 +51,14 @@ WAS WIRD ABGERUFEN?
   der Tage, beim Export einzelne gültige Minutenwerte zwischen 30 und
   240 BPM. Zeitstempel werden in der lokalen PC-Zeitzone dargestellt.
 • Körperwerte einschließlich Gewicht und verfügbarer Körperzusammensetzung.
-  „Nur Gewicht“ holt alle verfügbaren Seiten mit bis zu 200 Einträgen je Anfrage. Auch Historie und Aktualisieren laden ältere Messungen nach.
+  „Nur Gewicht“ holt alle verfügbaren Seiten mit bis zu 200 Einträgen je Anfrage. Auch „Synchronisieren“ lädt ältere Messungen nach.
 • Die inoffiziellen Schnittstellen von Zepp und Zepp Life können je nach
   Konto, Gerät und Region unterschiedliche oder gar keine Daten liefern.
   Leere Tabellen fehlen im Archiv. Stichproben mit der App abgleichen.
 
 AUTOMATIK
-„Aktualisieren“ lädt die letzten sieben Kalendertage für Aktivität, Schlaf
-und Puls. Ernährung, Training und Körperwerte werden wie oben abgefragt.
-Die Automatik führt dieselbe Aktualisierung nach 1, 6 oder 24 Stunden
-wiederholt aus, solange die App läuft und die Sitzung gültig ist. Sie startet
+Die Automatik verwendet denselben Ablauf wie „Synchronisieren“.
+Sie synchronisiert alle 1, 6 oder 24 Stunden, solange die App läuft und die Sitzung gültig ist. Sie startet
 nach dem gewählten Intervall. Bei Programmneustart erneut einschalten.
 Dateiexporte werden separat per Klick erzeugt.
 
@@ -71,9 +76,8 @@ UTF-8 und Semikolon. Formelähnliche Textwerte erhalten ein Hochkomma.
 Unvollständige Exportordner tragen die Endung .unvollständig.
 
 TEST
-Die EXE wurde auf diesem PC mit synthetischen Testdaten geprüft.
-Version 1.2 wurde zusätzlich mit einer echten Sitzung im Testarchiv geprüft. Selbsttest erneut per Kommandozeile
-mit ZeppPortable_1_2.exe --selftest möglich. Bei Erfolg entsteht Selbsttest.txt.
+Selbsttest mit synthetischen Daten über ZeppPortable_1_3.exe --selftest.
+Bei Erfolg entsteht Selbsttest.txt.
 
 TECHNISCHE REFERENZEN
 https://github.com/lcanis/zepp-food-extractor

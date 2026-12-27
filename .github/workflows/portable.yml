@@ -24,20 +24,20 @@ jobs:
       - name: Test source
         run: python Zepp.py --selftest
       - name: Build standalone EXE
-        run: python -m PyInstaller --clean --noconfirm ZeppPortable_1_2.spec
+        run: python -m PyInstaller --clean --noconfirm ZeppPortable_1_3.spec
       - name: Test packaged EXE and generate checksum
         shell: pwsh
         run: |
-          $exe = Resolve-Path dist/ZeppPortable_1_2.exe
+          $exe = Resolve-Path dist/ZeppPortable_1_3.exe
           $proc = Start-Process -FilePath $exe -ArgumentList '--selftest' -PassThru -WindowStyle Hidden
           if (!$proc.WaitForExit(90000) -or $proc.ExitCode -ne 0 -or !(Test-Path dist/Selbsttest.txt)) { throw 'EXE self-test failed' }
           $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
-          "$hash  ZeppPortable_1_2.exe" | Set-Content dist/SHA256.txt -Encoding ascii
+          "$hash  ZeppPortable_1_3.exe" | Set-Content dist/SHA256.txt -Encoding ascii
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ZeppPortable-Windows-x64
           if-no-files-found: error
           path: |
-            dist/ZeppPortable_1_2.exe
+            dist/ZeppPortable_1_3.exe
             dist/SHA256.txt
             Anleitung.txt

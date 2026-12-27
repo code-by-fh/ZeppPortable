@@ -10,7 +10,25 @@ def connect(folder):
     db=sqlite3.connect(folder/'Archiv.sqlite')
     db.execute('CREATE TABLE IF NOT EXISTS records(kind TEXT,k TEXT,d TEXT,v TEXT,PRIMARY KEY(kind,k)) WITHOUT ROWID')
     db.execute('CREATE INDEX IF NOT EXISTS chronology ON records(kind,d)')
+    db.execute('CREATE TABLE IF NOT EXISTS coverage(stream TEXT,d TEXT,PRIMARY KEY(stream,d)) WITHOUT ROWID')
     return db
+
+def pending(db,stream,start,today):
+    # A successful query may include days without observations.
+    recent=today-timedelta(days=6)
+    done={d for d, in db.execute('SELECT d FROM coverage WHERE stream=? AND d<?',(stream,str(recent)))}
+    width=7 if stream=='detail' else 30
+    day=timedelta(days=1)
+    end=today
+    while end>=start:
+        if str(end) in done:
+            end-=day
+            continue
+        begin=end
+        while begin>start and (end-begin).days+1<width and str(begin-day) not in done:
+            begin-=day
+        yield begin,end
+        end=begin-day
 def put(db,kind,key,day,row):
     db.execute('INSERT OR REPLACE INTO records VALUES (?,?,?,?)',(kind,str(key),str(day),js(row)))
 def stamp(n):
@@ -182,11 +200,9 @@ def sync(db,get,start,uid,log,check,details=True,detected=lambda u:None,only_wei
         return count
     if not only_weight:attempt('Training',sport)
     def days(detail):
-        nonlocal uid
-        end=date.today()
-        while end>=start:
+        stream='detail' if detail else 'summary'
+        for begin,end in pending(db,stream,start,date.today()):
             check()
-            begin=max(start,end-timedelta(days=6 if detail else 29))
             log(('Puls' if detail else 'Tagesdaten')+' ab '+begin.isoformat())
             params=dict(query_type='detail' if detail else 'summary',device_type='android_phone',from_date=str(begin),to_date=str(end))
             if uid:params['userid']=uid
@@ -194,8 +210,9 @@ def sync(db,get,start,uid,log,check,details=True,detected=lambda u:None,only_wei
             a['data']=unpack(a['data'])
             identify(a)
             band(db,a,detail)
+            db.executemany('INSERT OR IGNORE INTO coverage VALUES (?,?)',
+                           ((stream,str(begin+timedelta(days=i))) for i in range((end-begin).days+1)))
             db.commit()
-            end=begin-timedelta(days=1)
         return 'Zeitraum abgefragt'
     if not only_weight:
         attempt('Schlaf und Schritte',lambda:days(False))

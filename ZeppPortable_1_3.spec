@@ -22,7 +22,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='ZeppPortable_1_2',
+    name='ZeppPortable_1_3',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

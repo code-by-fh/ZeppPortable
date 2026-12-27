@@ -19,7 +19,7 @@ class App:
         self.q=queue.Queue()
         self.stop=threading.Event()
         self.timer=None
-        r.title('Zepp  |  All-in-One Downloader 1.2')
+        r.title('Zepp  |  All-in-One Downloader 1.3')
         r.geometry('900x690')
         r.minsize(790,630)
         bg='#edf3f4'
@@ -65,7 +65,7 @@ class App:
         label(l,'01   Zepp verbinden',True)
         a=line(l)
         btn(a,'Zepp-Portal öffnen',lambda:webbrowser.open(PORTAL))
-        btn(a,'Anleitung',self.help)
+        btn(a,'Token & ID finden',self.help)
         label(l,'App-Token aus deiner Zepp-Sitzung')
         self.tokenvar=tk.StringVar()
         self.token=ttk.Entry(l,show='•',textvariable=self.tokenvar)
@@ -84,6 +84,13 @@ class App:
             e.insert(0,v)
             setattr(self,k,e)
         self.tokenvar.trace_add('write',lambda *_:self.uid.delete(0,'end'))
+        self.settings=self.folder/'startdatum.txt'
+        if self.settings.is_file():
+            try:
+                saved=date.fromisoformat(self.settings.read_text(encoding='ascii').strip())
+                self.start.delete(0,'end')
+                self.start.insert(0,saved.isoformat())
+            except (OSError,ValueError):pass
         self.details=tk.BooleanVar(value=True)
         ttk.Checkbutton(l,text='Trainingsdetails inklusive GPS abrufen',variable=self.details).pack(anchor='w',pady=4)
         a=line(l)
@@ -93,10 +100,9 @@ class App:
         self.interval.current(2)
         self.interval.pack(side='left',padx=5)
         self.interval.bind('<<ComboboxSelected>>',lambda _:self.schedule())
-        label(l,'Solange die App läuft · zuletzt 7 Tage nachladen')
+        label(l,'Erst Historie, danach Lücken und letzte 7 Tage')
         a=line(l)
-        btn(a,'Historie laden',lambda:self.run('full'),True)
-        btn(a,'Aktualisieren',lambda:self.run('recent'))
+        btn(a,'Synchronisieren',lambda:self.run('sync'),True)
         btn(a,'Nur Gewicht',lambda:self.run('weight'))
         ttk.Separator(l).pack(fill='x',pady=10)
         label(l,'Offizielles Zepp-Archiv ergänzen',True)
@@ -127,7 +133,7 @@ class App:
         self.poll()
         r.protocol('WM_DELETE_WINDOW',self.close)
     def help(self):
-        messagebox.showinfo('Zepp-Anmeldung','1. Im Zepp-Portal „Daten exportieren“ wählen und anmelden.\n\n2. F12 → Netzwerk öffnen und erneut „Daten exportieren“ anklicken. Eine Zepp-Anfrage auswählen. Unter Anfrageheader oder Cookies nur den Wert von apptoken kopieren.\n\n3. Hier einfügen, Zwischenablage leeren und „Historie laden“ wählen. Token wie ein Passwort behandeln und niemals weitergeben.\n\nFalls die Zepp-ID fehlt, die numerische ID aus dem Profil ergänzen. Alternativ die ZIP aus dem offiziellen Export importieren.')
+        messagebox.showinfo('App-Token und Zepp-ID','App-Token (apptoken)\n1. „Zepp-Portal öffnen“ anklicken. Im Browser „Daten exportieren“ wählen und bei Zepp anmelden.\n2. F12 drücken und „Netzwerk“ öffnen. Erneut „Daten exportieren“ wählen. Eine Zepp-Anfrage anklicken und unter „Anfrageheader“ oder „Cookies“ nach apptoken suchen.\n3. Nur den Wert ins Feld „App-Token“ kopieren. Zwischenablage und Verlauf leeren. Den Token wie ein Passwort schützen.\n\nZepp-ID (Benutzer-ID)\nDas Feld zunächst leer lassen und „Synchronisieren“ wählen. Die App erkennt die ID beim Abruf. Falls sie fehlt, in der Zepp-App auf der Startseite oben rechts das Profil öffnen. Die Zahl unter dem Profilbild eintragen und erneut synchronisieren.\n\nEine separate App-ID brauchst du nicht.',parent=self.r)
     def close(self):
         if self.busy:
             self.stop.set()
@@ -150,7 +156,7 @@ class App:
             self.note('Nächster Abruf um '+(datetime.now()+timedelta(milliseconds=delay)).strftime('%d.%m. %H:%M'))
     def tick(self):
         self.timer=None
-        if not self.busy:self.run('recent')
+        if not self.busy:self.run('sync')
         self.schedule()
     def note(self,t):
         self.log.configure(state='normal')
@@ -197,15 +203,16 @@ class App:
         details=self.details.get()
         formats=[f for f,v in self.formats.items() if v.get()]
         if mode=='export' and not formats:return self.note('Bitte ein Format wählen.')
-        if mode in ('full','recent','weight'):
+        if mode in ('sync','weight'):
             if not token or not token.isascii() or not token.isprintable():return self.note('Gültigen App-Token eingeben.')
             if uid and not uid.isdigit():return self.note('Zepp-ID muss numerisch sein.')
             try:
-                start=date.fromisoformat(self.start.get()) if mode=='full' else date.today()-timedelta(days=6)
+                start=date.fromisoformat(self.start.get()) if mode=='sync' else date.today()
                 if start>date.today():raise ValueError
             except ValueError:return self.note('Startdatum prüfen · JJJJ-MM-TT')
             try:
                 self.folder.mkdir(exist_ok=True)
+                if mode=='sync':self.settings.write_text(start.isoformat(),encoding='ascii')
                 if self.keep.get():self.secret.write_bytes(protect(token))
                 else:self.secret.unlink(missing_ok=True)
             except Exception:return self.note('Sitzung nicht speicherbar. Ordnerrechte prüfen.')

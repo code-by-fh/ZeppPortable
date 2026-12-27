@@ -6,6 +6,28 @@ Deutschsprachiger Windows-Downloader für persönliche Zepp-Daten. Python und Tk
 
 Unter **Actions → Windows portable** einen erfolgreichen Lauf öffnen, das Artefakt **ZeppPortable-Windows-x64** herunterladen und entpacken. Die EXE aus einem eigenen beschreibbaren Ordner starten. Weitere Hinweise stehen in [Anleitung.txt](Anleitung.txt).
 
+## App-Token und Zepp-ID
+
+App-Token (apptoken)
+
+1. „Zepp-Portal öffnen“ anklicken. Im Browser „Daten exportieren“ wählen und bei Zepp anmelden.
+
+2. F12 drücken und „Netzwerk“ öffnen. Erneut „Daten exportieren“ wählen. Eine Zepp-Anfrage anklicken und unter „Anfrageheader“ oder „Cookies“ nach apptoken suchen.
+
+3. Nur den Wert ins Feld „App-Token“ kopieren. Zwischenablage und Verlauf leeren. Den Token wie ein Passwort schützen.
+
+
+
+Zepp-ID (Benutzer-ID)
+
+Das Feld zunächst leer lassen und „Synchronisieren“ wählen. Die App erkennt die ID beim Abruf. Falls sie fehlt, in der Zepp-App auf der Startseite oben rechts das Profil öffnen. Die Zahl unter dem Profilbild eintragen und erneut synchronisieren.
+
+
+
+Eine separate App-ID brauchst du nicht.
+
+**Synchronisieren** lädt zuerst die Historie ab dem gewählten Startdatum für Schlaf, Schritte und Puls. Später prüft die App offene Zeiträume und die letzten sieben Tage. Ältere Archive werden einmal neu abgefragt. Für Ernährung, Training und Gewicht bleibt der vollständige Abruf aktiv.
+
 **Nur Gewicht** lädt alle erreichbaren Seiten mit Körperwerten. Auch die regulären Abrufe folgen der Zepp-Seitenmarke. Automatische ID-Erkennung kann dafür auf Profil, Tagesdaten oder Ernährungsdaten zugreifen.
 
 Archiv und Exporte liegen lokal im Klartext. Das optionale Sitzungstoken wird per Windows-DPAPI geschützt. Pro Konto einen separaten Ordner außerhalb des Git-Verzeichnisses verwenden. Keine Gesundheitsdaten, Sitzungen oder Diagnosedumps hochladen.
@@ -16,7 +38,7 @@ Archiv und Exporte liegen lokal im Klartext. Das optionale Sitzungstoken wird pe
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe Zepp.py --selftest
-.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_2.spec
+.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_3.spec
 ```
 
 Der Workflow läuft bei Push auf main, bei Versions-Tags und manuell. Er prüft Quellcode und EXE mit synthetischen Daten ohne Zepp-Anmeldung. Zum Hinzufügen neuer Projektdateien die Positivliste in .gitignore erweitern.
