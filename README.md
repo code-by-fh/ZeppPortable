@@ -1,0 +1,30 @@
+# Zepp Portable
+
+Deutschsprachiger Windows-Downloader für persönliche Zepp-Daten. Python und Tkinter werden in einer portablen EXE gebündelt. Die App verwendet inoffizielle Schnittstellen.
+
+## Start
+
+Unter **Actions → Windows portable** einen erfolgreichen Lauf öffnen, das Artefakt **ZeppPortable-Windows-x64** herunterladen und entpacken. Die EXE aus einem eigenen beschreibbaren Ordner starten. Weitere Hinweise stehen in [Anleitung.txt](Anleitung.txt).
+
+**Nur Gewicht** lädt alle erreichbaren Seiten mit Körperwerten. Auch die regulären Abrufe folgen der Zepp-Seitenmarke. Automatische ID-Erkennung kann dafür auf Profil, Tagesdaten oder Ernährungsdaten zugreifen.
+
+Archiv und Exporte liegen lokal im Klartext. Das optionale Sitzungstoken wird per Windows-DPAPI geschützt. Pro Konto einen separaten Ordner außerhalb des Git-Verzeichnisses verwenden. Keine Gesundheitsdaten, Sitzungen oder Diagnosedumps hochladen.
+
+## Lokaler Build unter Windows x64
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe Zepp.py --selftest
+.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_2.spec
+```
+
+Der Workflow läuft bei Push auf main, bei Versions-Tags und manuell. Er prüft Quellcode und EXE mit synthetischen Daten ohne Zepp-Anmeldung. Zum Hinzufügen neuer Projektdateien die Positivliste in .gitignore erweitern.
+
+## Referenzen
+
+- [Ernährung](https://github.com/lcanis/zepp-food-extractor)
+- [Training](https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter)
+- [Aktivität und Körperdaten](https://github.com/kubulashvili/zepp-life-mcp)
+- [Gewichtshistorie](https://github.com/AlexxIT/SmartScaleConnect/blob/master/pkg/zepp/client.go)
+- [API-Formate](https://github.com/EvanCooke/zepp-export/blob/main/docs/api-reference.md)

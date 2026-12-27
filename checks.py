@@ -1,0 +1,79 @@
+from archive import *
+import zipfile,xml.etree.ElementTree as ET
+def run_tests(app):
+    from __main__ import protect,reveal
+    assert reveal(protect('test'))=='test'
+    assert app.r.winfo_reqheight()<=app.r.winfo_height(),(app.r.winfo_reqwidth(),app.r.winfo_reqheight())
+    app.auto.set(True)
+    app.schedule()
+    assert app.timer
+    app.auto.set(False)
+    app.schedule()
+    assert not app.timer
+    app.q.put(('', '123'))
+    app.r.after(200,app.r.quit)
+    app.r.mainloop()
+    assert app.uid.get()=='123'
+    app.token.insert(0,'local-test')
+    assert not app.uid.get()
+    for path in ['/v1/data/band_data.json','/v1/sport/run/history.json','/v1/sport/run/detail.json']:
+        assert validate(path,{'code':1,'data':[]})['data']==[]
+        try:validate(path,{'code':-50000,'data':[]})
+        except Issue:pass
+        else:raise AssertionError()
+    assert account({'items':[{'userId':'123'}]})=='123'
+    assert account({'data':[{'uid':123}]})=='123'
+    assert not account({'id':123})
+    def fake(path,p,*args):
+        if path.endswith('/profile'):raise Issue('unavailable')
+        if path.endswith('events'):
+            return dict(items=[dict(timestamp=1700000000000,value=dict(samples=[dict(foodLogId=str(i),foodName='Apfel',energy=95,protein=0.36,mealType=3) for i in range(2)]))])
+        if 'history' in path:
+            k=p.get('trackid',1700000000)
+            return dict(data=dict(summary=[dict(trackid=k,source=1)],next=-1 if 'trackid' in p else k-1))
+        if 'detail.json' in path:return dict(data={'gps':[]})
+        if 'weight' in path:
+            assert '/123/' in path
+            return dict(items=[dict(generatedTime=1700000000,summary=dict(weight=78.5,fatRate=20))])
+        obj=dict(stp=dict(ttl=8500),slp=dict(dp=60,lt=300,rhr=57))
+        return dict(data=[dict(date_time='2024-01-02',uid=123,summary=base64.b64encode(js(obj).encode()).decode(),data_hr=base64.b64encode(bytes([255,0,66,72])).decode())])
+    db=connect(app.folder)
+    log=[]
+    check=lambda:None
+    for _ in range(2):sync(db,fake,date.today(),'',log.append,check)
+    assert '⚠' not in str(log),log
+    assert list(rows(db,'Tagessummen'))[0]['kcal']==190
+    assert list(rows(db,'Aktivität'))[0]['Schritte']==8500
+    assert list(rows(db,'Schlaf'))[0]['Ruhepuls']==57
+    assert len(list(rows(db,'Trainingsdetails')))==2
+    assert list(rows(db,'Körper'))[0]['Gewicht kg']==78.5
+    arc=app.base/'archive.zip'
+    with pyzipper.AESZipFile(arc,'w',encryption=pyzipper.WZ_AES) as z:
+        z.setpassword(b'test')
+        z.writestr('folder/BODY_2024.csv','Date;Value\n2024;=1+1\n')
+    for _ in range(2):assert ingest(db,arc,'test',check)==1
+    assert db.execute('select count(*) from records where kind like "Import%"').fetchone()[0]==1
+    dest=app.base/'results'
+    export(db,dest,['Excel','CSV','JSON'],log.append,check)
+    assert len(json.loads((dest/'Herzfrequenz.json').read_text(encoding='utf8')))==2
+    assert "'=1+1" in next(dest.glob('Import*.csv')).read_text(encoding='utf-8-sig')
+    with zipfile.ZipFile(dest/'Zepp.xlsx') as z:
+        assert not z.testzip()
+        for f in z.namelist():
+            if f.endswith('.xml'):ET.fromstring(z.read(f))
+    db.close()
+    app.refresh()
+    assert app.summary.size()==9
+    testdb=connect(app.base/'pages')
+    def pages(path,params,server):
+        assert params['limit']==200
+        end=params.get('toTime',501)
+        return dict(items=[dict(generatedTime=1700000000+i,summary=dict(weight=75)) for i in range(end,max(0,end-200),-1)],next=max(0,end-200))
+    for _ in range(2):
+        assert weights(testdb,pages,'123',log.append,check)==501
+        assert testdb.execute('select count(*) from records').fetchone()[0]==501
+    def stuck(path,params,server):return pages(path,{'limit':200},server)
+    try:weights(testdb,stuck,'123',log.append,check)
+    except Issue:pass
+    else:raise AssertionError()
+    testdb.close()

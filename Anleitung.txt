@@ -1,0 +1,82 @@
+ZEPP ALL-IN-ONE DOWNLOADER   |   Windows 11 · Portable
+Inoffizielles Werkzeug für ein eigenes Zepp-Konto
+
+ERSTER START
+ZeppPortable_1_2.exe in einen eigenen, beschreibbaren Ordner außerhalb von
+Cloud-Synchronisationen kopieren und starten. Nur die EXE ist erforderlich.
+Für jedes Konto einen separaten Ordner verwenden. Bei einem Update nur
+die EXE ersetzen. Daten und Exporte vorher sichern.
+
+MIT DEM ZEPP-KONTO VERBINDEN
+1. „Zepp-Portal öffnen“ wählen. Im Browser „Daten exportieren“ anklicken
+   und bei Zepp anmelden.
+2. F12 drücken, „Netzwerk“ öffnen und „Daten exportieren“ erneut anklicken.
+   Eine Zepp-Anfrage auswählen. Unter Anfrageheader oder Cookies nach
+   apptoken suchen. Nur den Wert lokal in das App-Token-Feld kopieren.
+   Zwischenablage einschließlich Verlauf anschließend leeren.
+   Keine Screenshots, Tokens oder Netzwerkprotokolle weitergeben.
+3. Zepp-ID leer lassen. Beim Abruf erkennt die App sie automatisch. Falls Körperwerte fehlen, die numerische
+   Benutzer-ID aus dem Zepp-Profil ergänzen. Startdatum nach Bedarf anpassen.
+4. „Historie laden“ wählen. Bei langer Historie kann das einige Zeit dauern.
+   Im Verlauf auf Warnungen achten. Bei 401/403 die Sitzung erneuern.
+   Bei 429 später erneut versuchen. Bei Abbruch bleiben abgeschlossene
+   Abschnitte im Archiv. Ein erneuter Abruf aktualisiert vorhandene IDs.
+5. Mit „Exportieren“ die gewählten Formate im Ordner Exporte erzeugen.
+   „Ordner öffnen“ zeigt das Verzeichnis der App.
+
+OHNE APP-TOKEN
+Den offiziellen Datenexport bei Zepp anfordern. Die erhaltene ZIP direkt
+mit „ZIP oder CSV importieren“ öffnen und gegebenenfalls das Archivpasswort
+eingeben. Die App liest UTF-8-CSV-Dateien aus der ZIP. Andere Dateitypen
+bleiben unberücksichtigt. Auch einzelne CSV-Dateien werden unterstützt.
+Importe erscheinen als eigene Tabellen. Identische Zeilen innerhalb einer
+Importtabelle werden zusammengefasst. Import- und Cloud-Daten werden nicht
+miteinander verrechnet. Die Original-ZIP als Sicherung aufbewahren.
+
+WAS WIRD ABGERUFEN?
+• Ernährung ab Beginn der verfügbaren Historie über den deutschen
+  Zepp-Endpunkt. Tagessummen aus den lokal archivierten Mahlzeiten.
+  Gelöschte Cloud-Einträge werden lokal nicht automatisch entfernt.
+• Training ab Beginn der verfügbaren Historie. Optional fehlende Details
+  einschließlich möglicher GPS-Daten. Diese können sehr groß sein.
+• Schritte, Aktivitätskalorien, Schlaf und Puls ab dem eingestellten Datum.
+  Standard ist der 01.01.2014. Die Pulstabelle zeigt im Archiv die Anzahl
+  der Tage, beim Export einzelne gültige Minutenwerte zwischen 30 und
+  240 BPM. Zeitstempel werden in der lokalen PC-Zeitzone dargestellt.
+• Körperwerte einschließlich Gewicht und verfügbarer Körperzusammensetzung.
+  „Nur Gewicht“ holt alle verfügbaren Seiten mit bis zu 200 Einträgen je Anfrage. Auch Historie und Aktualisieren laden ältere Messungen nach.
+• Die inoffiziellen Schnittstellen von Zepp und Zepp Life können je nach
+  Konto, Gerät und Region unterschiedliche oder gar keine Daten liefern.
+  Leere Tabellen fehlen im Archiv. Stichproben mit der App abgleichen.
+
+AUTOMATIK
+„Aktualisieren“ lädt die letzten sieben Kalendertage für Aktivität, Schlaf
+und Puls. Ernährung, Training und Körperwerte werden wie oben abgefragt.
+Die Automatik führt dieselbe Aktualisierung nach 1, 6 oder 24 Stunden
+wiederholt aus, solange die App läuft und die Sitzung gültig ist. Sie startet
+nach dem gewählten Intervall. Bei Programmneustart erneut einschalten.
+Dateiexporte werden separat per Klick erzeugt.
+
+DATENSCHUTZ UND FORMATE
+Die App sendet den Token nur für Abrufe an Zepp/Huami. Beim nächsten
+Abruf mit „Für Windows-Konto merken“ wird er per Windows-DPAPI in
+Daten/Sitzung.bin gespeichert. „Vergessen“ entfernt diese Datei, ohne
+die Sitzung bei Zepp zu widerrufen. Auf einem anderen PC neu anmelden.
+Archiv.sqlite sowie Exporte sind unverschlüsselt. Für sensible Daten einen
+geschützten lokalen Datenträger verwenden. Keine parallelen Instanzen
+im selben Ordner starten.
+Excel teilt große Tabellen auf mehrere Blätter auf. Für lange Felder
+(z. B. Trainingsdetails über 32.767 Zeichen) JSON verwenden. CSV verwendet
+UTF-8 und Semikolon. Formelähnliche Textwerte erhalten ein Hochkomma.
+Unvollständige Exportordner tragen die Endung .unvollständig.
+
+TEST
+Die EXE wurde auf diesem PC mit synthetischen Testdaten geprüft.
+Version 1.2 wurde zusätzlich mit einer echten Sitzung im Testarchiv geprüft. Selbsttest erneut per Kommandozeile
+mit ZeppPortable_1_2.exe --selftest möglich. Bei Erfolg entsteht Selbsttest.txt.
+
+TECHNISCHE REFERENZEN
+https://github.com/lcanis/zepp-food-extractor
+https://github.com/rolandsz/Mi-Fit-and-Zepp-workout-exporter
+https://github.com/kubulashvili/zepp-life-mcp
+https://learn.microsoft.com/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata
