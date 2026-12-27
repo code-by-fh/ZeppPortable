@@ -129,3 +129,23 @@ def run_tests(app):
         view.open()
         launch.assert_called_once_with(str(dest/'Körper.csv'),'open')
     view.win.destroy()
+
+    meals=connect(app.base/'meals')
+    ts=1700006400000
+    def foods(path,p,host):
+        stamp=p['from'] or ts
+        samples=[dict(foodLogId='shared',energy=50,mealtime=ts-3600000,protein=2)]*2
+        return dict(items=[dict(timestamp=stamp,value=dict(samples=samples))],next=ts+86400000 if stamp==ts else 0)
+    put(meals,'Ernährung','shared','2023-11-14',{'kcal':50})
+    for _ in range(2):
+        with meals:food(meals,food_history(foods,lambda a:a,log.append,check))
+    assert len(list(rows(meals,'Ernährung')))==4
+    totals=list(rows(meals,'Tagessummen'))
+    assert len(totals)==2 and all(r['kcal']==100 and r['Eiweiß g']==4 for r in totals)
+    def repeat(path,p,host):return foods(path,{'from':0},host)
+    try:
+        with meals:food(meals,food_history(repeat,lambda a:a,log.append,check))
+    except Issue:pass
+    else:raise AssertionError()
+    assert totals==list(rows(meals,'Tagessummen'))
+    meals.close()

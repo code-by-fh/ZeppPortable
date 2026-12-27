@@ -1,6 +1,6 @@
 import base64,csv,hashlib,io,json,re,sqlite3,time
 from pathlib import Path
-from datetime import datetime,date,timedelta
+from datetime import datetime,date,timedelta,UTC
 import requests,pyzipper,xlsxwriter
 
 def js(x):
@@ -84,19 +84,55 @@ def client(token):
     return get
 
 nut={'kcal':'energy','Eiweiß g':'protein','Kohlenhydrate g':'carbohydrates','Fett g':'fatTotal','Ballaststoffe g':'fiber'}
-def food(db,a):
+def food_history(get,identify,log,check):
+    cursor=0
+    days={}
+    while True:
+        check()
+        a=identify(get('/v2/users/me/events',{'eventType':'Food','from':cursor,'limit':100},'api-mifit-de2.zepp.com'))
+        items=a['items']
+        if not isinstance(items,list):raise Issue('Ungültige Ernährungsliste')
+        for b in items:
+            key=int(b['timestamp'])
+            if key in days and days[key]!=b:raise Issue('Widersprüchliche Tagesdaten')
+            days[key]=b
+        nxt=a.get('next')
+        if nxt in (None,'',0,'0',-1,'-1'):break
+        if not str(nxt).isdigit() or int(nxt)<=cursor or not items or int(nxt)<=max(days):
+            raise Issue('Seitenwechsel für Ernährung fehlgeschlagen')
+        cursor=int(nxt)
+        log(f'Ernährung · {len(days)} Tage geladen, weitere folgen …')
+    check()
+    return list(days.values())
+
+def food(db,buckets):
+    # Zepp timestamps name the diary day at UTC midnight. A foodLogId
+    # identifies a meal and can be shared by multiple food components.
     n=0
-    for b in a['items']:
+    days=set()
+    ids=set()
+    for b in buckets:
+        d=datetime.fromtimestamp(int(b['timestamp'])/1000,UTC).date().isoformat()
+        if d in days:raise Issue('Doppelter Ernährungstag')
+        days.add(d)
+        samples=b['value']['samples']
+        if not isinstance(samples,list):raise Issue('Ungültige Lebensmittel')
+        ids.update(str(x['foodLogId']) for x in samples if x.get('foodLogId'))
+    # Migrate legacy rows keyed by meal ID, including locally shifted dates.
+    db.executemany("DELETE FROM records WHERE kind='Ernährung' AND k=?",((k,) for k in ids))
+    db.executemany("DELETE FROM records WHERE kind='Ernährung' AND d=?",((d,) for d in days))
+    for b in buckets:
+        d=datetime.fromtimestamp(int(b['timestamp'])/1000,UTC).date().isoformat()
         for i,x in enumerate(b['value']['samples']):
             t=stamp(x.get('mealtime') or b['timestamp'])
             meal={'1':'Frühstück','2':'Vormittag','3':'Mittagessen','4':'Nachmittag','5':'Abendessen','6':'Abendsnack'}.get(str(x.get('mealType')),'')
-            row={'Zeit':t,'Lebensmittel':x.get('foodName'),'Mahlzeit':meal,'Portion g':x.get('measureWeight'),**{k:x.get(v) for k,v in nut.items()},'Original':x}
-            put(db,'Ernährung',x.get('foodLogId') or f'{t}-{i}',t[:10],row)
+            row={'Datum':d,'Zeit':t,'Lebensmittel':x.get('foodName'),'Mahlzeit':meal,'Portion g':x.get('measureWeight'),**{k:x.get(v) for k,v in nut.items()},'Original':x}
+            put(db,'Ernährung',f'food:{d}:{i:08d}',d,row)
             n+=1
     db.execute("DELETE FROM records WHERE kind='Tagessummen'")
     for d,*values in db.execute("SELECT d,"+','.join(f"""sum(json_extract(v,'$."{k}"'))""" for k in nut)+" FROM records WHERE kind='Ernährung' GROUP BY d").fetchall():
         put(db,'Tagessummen',d,d,{'Datum':d,**dict(zip(nut,values))})
-    return n
+    return f'{n} Einträge an {len(days)} Tagen'
 
 def band(db,a,detail):
     data=unpack(a['data'])
@@ -176,7 +212,7 @@ def sync(db,get,start,uid,log,check,details=True,detected=lambda u:None,only_wei
         except Cancel:raise
         except Exception as e:log('⚠ '+label+' · '+explain(e))
     if not only_weight:
-        attempt('Ernährung',lambda:food(db,identify(get('/v2/users/me/events',{'eventType':'Food','from':0},'api-mifit-de2.zepp.com'))))
+        attempt('Ernährung',lambda:food(db,food_history(get,identify,log,check)))
     if not uid:
         check()
         try:identify(get('/users/-/profile',{},'api-mifit-de2.zepp.com'))

@@ -2,7 +2,7 @@ ZEPP ALL-IN-ONE DOWNLOADER   |   Windows 11 · Portable
 Inoffizielles Werkzeug für ein eigenes Zepp-Konto
 
 ERSTER START
-ZeppPortable_1_4.exe in einen eigenen, beschreibbaren Ordner außerhalb von
+ZeppPortable_1_5.exe in einen eigenen, beschreibbaren Ordner außerhalb von
 Cloud-Synchronisationen kopieren und starten. Nur die EXE ist erforderlich.
 Für jedes Konto einen separaten Ordner verwenden. Bei einem Update nur
 die EXE ersetzen. Daten und Exporte vorher sichern.
@@ -56,7 +56,10 @@ miteinander verrechnet. Die Original-ZIP als Sicherung aufbewahren.
 WAS WIRD ABGERUFEN?
 • Ernährung ab Beginn der verfügbaren Historie über den deutschen
   Zepp-Endpunkt. Tagessummen aus den lokal archivierten Mahlzeiten.
-  Gelöschte Cloud-Einträge werden lokal nicht automatisch entfernt.
+  Version 1.5 lädt alle Seiten und ersetzt die Einträge der gelieferten
+  Tage. Tage außerhalb der Antwort bleiben im Archiv. Maßgeblich für
+  die Summen ist das Zepp-Tagebuchdatum, nicht die lokale Uhrzeit.
+  Nach dem Update synchronisieren und ältere Exporte neu erzeugen.
 • Training ab Beginn der verfügbaren Historie. Optional fehlende Details
   einschließlich möglicher GPS-Daten. Diese können sehr groß sein.
 • Schritte, Aktivitätskalorien, Schlaf und Puls ab dem eingestellten Datum.
@@ -89,7 +92,7 @@ UTF-8 und Semikolon. Formelähnliche Textwerte erhalten ein Hochkomma.
 Unvollständige Exportordner tragen die Endung .unvollständig.
 
 TEST
-Selbsttest mit synthetischen Daten über ZeppPortable_1_4.exe --selftest.
+Selbsttest mit synthetischen Daten über ZeppPortable_1_5.exe --selftest.
 Bei Erfolg entsteht Selbsttest.txt.
 
 TECHNISCHE REFERENZEN

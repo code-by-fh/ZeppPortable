@@ -45,13 +45,17 @@ mit bis zu 50 Zeilen, 80 Spalten und gekürzten Zellinhalten. Bei Excel
 kannst du das Blatt wechseln. Ein Doppelklick oder „Datei öffnen“ startet
 das Windows-Standardprogramm. „Exportordner“ zeigt den jeweiligen Ordner.
 
+## Ernährung ab Version 1.5
+
+Die App ruft alle Ernährungsseiten ab und speichert jedes Lebensmittel einer Mahlzeit separat. Die Summen folgen dem Tagebuchdatum von Zepp. Bestehende Exportdateien bleiben unverändert. Nach dem Synchronisieren bitte neu exportieren.
+
 ## Lokaler Build unter Windows x64
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe Zepp.py --selftest
-.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_4.spec
+.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm ZeppPortable_1_5.spec
 ```
 
 Der Workflow läuft bei Push auf main, bei Versions-Tags und manuell. Er prüft Quellcode und EXE mit synthetischen Daten ohne Zepp-Anmeldung. Zum Hinzufügen neuer Projektdateien die Positivliste in .gitignore erweitern.

@@ -20,7 +20,7 @@ class App:
         self.q=queue.Queue()
         self.stop=threading.Event()
         self.timer=None
-        r.title('Zepp  |  All-in-One Downloader 1.4')
+        r.title('Zepp  |  All-in-One Downloader 1.5')
         r.geometry('900x690')
         r.minsize(790,630)
         bg='#edf3f4'
